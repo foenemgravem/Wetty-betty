@@ -56,7 +56,8 @@ const BALL =
   '<path d="M30 20v20M20 30h20" stroke="#14210a" stroke-width="4.5" stroke-linecap="round"/></svg>';
 
 // ------------------------------------------------------------------ what's stored
-const S = { bets: [], cash: [], set: { limit: null }, ready: false, off: '', demo: false };
+const S = { bets: [], cash: [], set: { limit: null }, ready: false, off: '', demo: false },
+  ALONE = 'alone' in document.documentElement.dataset; // the phone app: the page runs with no Claude around it
 let refs = null,
   DL = null,
   view = 'home',
@@ -542,7 +543,9 @@ function home() {
       }${
         none && !S.demo
           ? /* HTML */ `<div class="say">
-              <p>Send Claude a screenshot of any slip in the chat and it shows up here by itself.</p>
+              <p>
+                ${ALONE ? 'Your bets are kept on this phone only.' : 'Send Claude a screenshot of any slip in the chat and it shows up here by itself.'}
+              </p>
               <p><button type="button" class="btn s" data-act="demo">Look around with example bets</button></p>
             </div>`
           : ''
@@ -1169,7 +1172,7 @@ function addSheet() {
           ${icon('hand')}<span><b>Fill it in</b><small>Stake, odds and picks.</small></span>
         </button>
       </div>
-      ${Ask.photos ? '<p class="sub roomy">On a computer you can also drop a screenshot on this window or paste it.</p>' : '<p class="sub">Or send Claude a screenshot in the chat and it goes in for you.</p>'}`,
+      ${Ask.photos ? '<p class="sub roomy">On a computer you can also drop a screenshot on this window or paste it.</p>' : ALONE ? '' : '<p class="sub">Or send Claude a screenshot in the chat and it goes in for you.</p>'}`,
   );
 }
 const BY = { me: 'Mine', claude: "Claude's", other: "Someone else's" };
