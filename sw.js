@@ -3,7 +3,7 @@
 // is the fallback when there's no connection. Requests to other sites pass straight through.
 //
 // build.py writes the next two lines: a new VERSION makes the phone fetch the app's files again.
-const VERSION = '6f6e1cd19990';
+const VERSION = 'a406cb46c8a4';
 const SHELL = ["./", "index.html", "styles.css", "app.js", "ask.js", "calc.js", "exit.js", "game.js", "lines.js", "live.js", "mac.js", "nba.js", "parlay.js", "research.js", "sheets.js", "stats.js", "tennis-engine.js", "tennis.js", "trends.js", "words.js", "lock.js", "local.js", "install.js", "local.css", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 const STORE = 'app-' + VERSION,
   NUMBERS = 'numbers';

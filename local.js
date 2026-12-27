@@ -83,5 +83,11 @@
   const offered = { db: { collection }, user: { id: async () => 'me' }, downloads: { save } };
   window.claude = { use: async name => offered[name] || null };
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // When a newer version of the app has been fetched and takes over, the page starts again on it. The first visit
+    // is taken over too, but there the page already is the newest.
+    const updating = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => updating && location.reload());
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();
