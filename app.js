@@ -1052,12 +1052,12 @@ function draw(top) {
     $('#nav').innerHTML = [
       ['home', 'Home'],
       ['lines', 'Research'],
-      null,
       ['bets', 'Bets'],
       ['stats', 'Stats'],
       ['money', 'Money'],
     ]
-      .filter(x => (x ? TABS.includes(x[0]) : TRACKS))
+      .filter(x => TABS.includes(x[0]))
+      .toSpliced(2, 0, ...(TRACKS ? [null] : [])) // the ball to add a bet sits after the first two tabs
       .map(x =>
         x
           ? /* HTML */ `<button type="button" data-go="${x[0]}">${icon(x[0])}${x[1]}</button>`

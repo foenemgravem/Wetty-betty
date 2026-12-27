@@ -3,7 +3,7 @@
 // is the fallback when there's no connection. Requests to other sites pass straight through.
 //
 // build.py writes the next two lines: a new VERSION makes the phone fetch the app's files again.
-const VERSION = '018be7f3db2a';
+const VERSION = 'e1be0265c002';
 const SHELL = ["./", "index.html", "styles.css", "manifest.webmanifest", "app.js", "ask.js", "calc.js", "exit.js", "game.js", "lines.js", "live.js", "mac.js", "nba.js", "parlay.js", "research.js", "sheets.js", "stats.js", "tennis-engine.js", "tennis.js", "trends.js", "words.js", "lock.js", "local.js", "install.js", "local.css", "icon-180.png", "icon-192.png", "icon-512.png"];
 // Two apps can live at one address (one in a folder of the other), so each names its store after its own place.
 const MINE = `app:${self.registration.scope}:`,

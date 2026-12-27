@@ -760,8 +760,9 @@ nav .plus svg {
   height: 60px;
   margin-top: -16px;
 }
+/* on a phone there is room for four tabs around the ball: with Research among them, Money is reached from Home */
 nav .plus span,
-nav [data-go='money'] {
+nav [data-go='lines'] ~ [data-go='money'] {
   display: none;
 }
 #toast {
@@ -1173,7 +1174,7 @@ body.drop:after {
     gap: 4px;
   }
   nav button,
-  nav [data-go='money'] {
+  nav [data-go='lines'] ~ [data-go='money'] {
     display: flex;
     align-items: center;
     gap: 13px;
