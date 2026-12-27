@@ -1,9 +1,10 @@
 // The Research tab: its sections and sports, what is remembered between visits, and who gets each tap. The sums are in
 // stats.js, the data in stats/*.json (written by models/props), the screens in trends, sheets, parlay and tennis.js.
 'use strict';
-/* global $, date, draw, esc, many, view:writable -- app.js */
+/* global $, TABS, date, draw, esc, many, view:writable -- app.js */
 /* global Calc -- calc.js */
 /* global Lines -- lines.js */
+/* global Live -- live.js */
 /* global Parlay -- parlay.js */
 /* global Sheets -- sheets.js */
 /* global Stats -- stats.js */
@@ -30,7 +31,7 @@ const Research = (() => {
     ],
     KEPT = 'bet-tracker-research';
   const { chips, chip, n1, clock } = Words,
-    R = { sec: 'trends', sport: SPORTS[0][0], q: '', sex: 'M', look: {} }, // look: what the injury look-ups said today
+    R = { sec: Live.on ? 'games' : 'trends', sport: SPORTS[0][0], q: '', sex: 'M', look: {} }, // look: what the injury look-ups said today
     trouble = {}; // sport -> 'busy' | 'failed'
 
   // ---------------------------------------------------------------- remembered on this device
@@ -139,7 +140,7 @@ const Research = (() => {
   function body() {
     if (R.sec === 'slip') return Parlay.html();
     const f = Stats.files[R.sport],
-      which = chips('Sport', SPORTS, R.sport, 'sport');
+      which = SPORTS.length > 1 ? chips('Sport', SPORTS, R.sport, 'sport') : ''; // one sport needs no choice
     if (!f) {
       open(R.sport);
       return (
@@ -158,7 +159,8 @@ const Research = (() => {
     return which + show[R.sec](f);
   }
   function html() {
-    const n = Parlay.size(),
+    const title = TABS.length > 1 ? 'Research' : esc(document.title), // where Research is the whole app, its name
+      n = Parlay.size(),
       bar = chips(
         'Section',
         SECTIONS.map(([k, t]) => [k, k === 'slip' && n ? `${t} (${n})` : t]),
@@ -168,11 +170,11 @@ const Research = (() => {
     if (R.sec === 'picks')
       return Lines.html().replace(
         '<h1>Lines</h1>',
-        /* HTML */ `<h1>Research</h1>
+        /* HTML */ `<h1>${title}</h1>
           ${bar}`,
       );
     return /* HTML */ `<div class="wrap page">
-      <h1>Research</h1>
+      <h1>${title}</h1>
       ${bar}${body()}
     </div>`;
   }

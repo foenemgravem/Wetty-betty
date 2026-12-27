@@ -1,13 +1,26 @@
 {
   "name": "Bet tracker",
   "short_name": "Bet tracker",
-  "description": "A personal bet tracker with tennis lines priced on the device.",
+  "description": "A personal bet tracker.",
   "display": "standalone",
   "background_color": "#2467b3",
   "theme_color": "#2467b3",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

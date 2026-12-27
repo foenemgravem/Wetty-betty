@@ -7,7 +7,7 @@
 (() => {
   'use strict';
   const KEPT = 'bet-tracker-key',
-    PROOF = 'picks.json', // a small locked file: a key that opens it is the right key
+    PROOF = 'picks.json', // a small locked file every app has: a key that opens it is the right key
     HEAD = 17, // a locked file starts with "LOCK1" and the 12 bytes its lock was set with
     scripts = document.currentScript.dataset.app.split(' '),
     plain = window.fetch.bind(window);

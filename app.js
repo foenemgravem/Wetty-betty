@@ -57,10 +57,13 @@ const BALL =
 
 // ------------------------------------------------------------------ what's stored
 const S = { bets: [], cash: [], set: { limit: null }, ready: false, off: '', demo: false },
-  ALONE = 'alone' in document.documentElement.dataset; // the phone app: the page runs with no Claude around it
+  ALONE = 'alone' in document.documentElement.dataset, // the phone app: the page runs with no Claude around it
+  // The screens this copy of the page has: all of them, unless it names its own (<html data-tabs="lines">).
+  TABS = (document.documentElement.dataset.tabs || 'home lines bets stats money').split(' '),
+  TRACKS = TABS.includes('bets'); // without the Bets screen there is nowhere to log a bet
 let refs = null,
   DL = null,
-  view = 'home',
+  view = TABS[0],
   range = 'all',
   month = null,
   late = false,
@@ -162,7 +165,7 @@ async function start(was) {
     /* first visit */
   }
   draw();
-  Lines.load();
+  if (TABS.includes('lines')) Lines.load();
   if (was && was.draft) form(was.draft);
   const c = window.claude;
   if (!c) {
@@ -1054,6 +1057,7 @@ function draw(top) {
       ['stats', 'Stats'],
       ['money', 'Money'],
     ]
+      .filter(x => (x ? TABS.includes(x[0]) : TRACKS))
       .map(x =>
         x
           ? /* HTML */ `<button type="button" data-go="${x[0]}">${icon(x[0])}${x[1]}</button>`
@@ -1062,6 +1066,7 @@ function draw(top) {
             </button>`,
       )
       .join('');
+  $('nav').hidden = TABS.length < 2; // one screen needs no tab bar
   for (const b of $('#nav').children)
     if (b.dataset.go === view) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');

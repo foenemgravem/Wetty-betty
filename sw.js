@@ -3,10 +3,13 @@
 // is the fallback when there's no connection. Requests to other sites pass straight through.
 //
 // build.py writes the next two lines: a new VERSION makes the phone fetch the app's files again.
-const VERSION = 'a406cb46c8a4';
-const SHELL = ["./", "index.html", "styles.css", "app.js", "ask.js", "calc.js", "exit.js", "game.js", "lines.js", "live.js", "mac.js", "nba.js", "parlay.js", "research.js", "sheets.js", "stats.js", "tennis-engine.js", "tennis.js", "trends.js", "words.js", "lock.js", "local.js", "install.js", "local.css", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
-const STORE = 'app-' + VERSION,
-  NUMBERS = 'numbers';
+const VERSION = 'c62213db766f';
+const SHELL = ["./", "index.html", "styles.css", "manifest.webmanifest", "app.js", "ask.js", "calc.js", "exit.js", "game.js", "lines.js", "live.js", "mac.js", "nba.js", "parlay.js", "research.js", "sheets.js", "stats.js", "tennis-engine.js", "tennis.js", "trends.js", "words.js", "lock.js", "local.js", "install.js", "local.css", "icon-180.png", "icon-192.png", "icon-512.png"];
+// Two apps can live at one address (one in a folder of the other), so each names its store after its own place.
+const MINE = `app:${self.registration.scope}:`,
+  STORE = MINE + VERSION,
+  NUMBERS = 'numbers',
+  FIRST = /^app-[0-9a-f]{12}$/; // the first release's store, which had no place in its name
 
 self.addEventListener('install', event =>
   event.waitUntil(
@@ -20,7 +23,8 @@ self.addEventListener('activate', event =>
   event.waitUntil(
     caches
       .keys()
-      .then(names => Promise.all(names.filter(n => n.startsWith('app-') && n !== STORE).map(n => caches.delete(n))))
+      .then(names => names.filter(n => (n.startsWith(MINE) && n !== STORE) || FIRST.test(n)))
+      .then(old => Promise.all(old.map(n => caches.delete(n))))
       .then(() => self.clients.claim()),
   ),
 );

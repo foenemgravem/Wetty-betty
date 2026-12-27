@@ -1,7 +1,7 @@
 // The parlay being built: the chance that every leg hits (legs of one game move together), the fair price, how often they
 // all hit before, and a sportsbook screenshot checked line by line.
 'use strict';
-/* global $, all, draw, esc, form, many, odd, toast -- app.js */
+/* global $, TRACKS, all, draw, esc, form, many, odd, toast -- app.js */
 /* global Ask -- ask.js */
 /* global Calc -- calc.js */
 /* global Research -- research.js */
@@ -127,8 +127,8 @@ const Parlay = (() => {
       /></label>
       <p id="rslipsay" role="status">${verdict(pays, t.p)}</p>
       <div class="acts">
-        <button type="button" class="btn" data-rs="logslip">Log it as a bet</button
-        ><button type="button" class="btn l" data-rs="clear">Start over</button>
+        ${TRACKS ? '<button type="button" class="btn" data-rs="logslip">Log it as a bet</button>' : ''}
+        <button type="button" class="btn l" data-rs="clear">Start over</button>
       </div>`;
   }
   /** Slips of two to four legs from the good prices: the surest leg is the anchor, the best value fills it up. */

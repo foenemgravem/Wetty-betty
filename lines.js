@@ -1,6 +1,6 @@
 // Claude's picks from the lines pages, one tap from being a bet. picks.json is written by the lines runs (README.md says how).
 'use strict';
-/* global $, STATUS, all, draw, esc, form, odd, view:writable -- app.js */
+/* global $, STATUS, TRACKS, all, draw, esc, form, odd, view:writable -- app.js */
 /* global Ask -- ask.js */
 /* global NBA -- nba.js */
 /* global Research -- research.js */
@@ -229,9 +229,11 @@ const Lines = (() => {
       ${
         mine(p.id)
           ? state(mine(p.id))
-          : /* HTML */ `<button type="button" class="btn s b" data-pickup="${esc(b.id)}|${esc(p.id)}">
-              Add to my bets
-            </button>`
+          : TRACKS
+            ? /* HTML */ `<button type="button" class="btn s b" data-pickup="${esc(b.id)}|${esc(p.id)}">
+                Add to my bets
+              </button>`
+            : ''
       }
     </article>`;
   const ticket = (s, b) =>
@@ -252,7 +254,7 @@ const Lines = (() => {
       <div class="tear">
         <b class="num">Lands ${s.chance}%</b
         ><span class="acts"
-          >${mine(s.id) ? state(mine(s.id)) : /* HTML */ `<button type="button" class="btn s l" data-pickup="${esc(b.id)}|${esc(s.id)}">Add to my bets</button>`}</span
+          >${mine(s.id) ? state(mine(s.id)) : TRACKS ? /* HTML */ `<button type="button" class="btn s l" data-pickup="${esc(b.id)}|${esc(s.id)}">Add to my bets</button>` : ''}</span
         >
       </div>
       ${s.note ? /* HTML */ `<p class="sub" style="margin:8px 0 0">${esc(s.note)}</p>` : ''}

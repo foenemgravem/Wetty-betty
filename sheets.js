@@ -1,7 +1,7 @@
 // The two pages that slide up in the Research tab: one player (any stat, any line, any split) and one game (who plays,
 // what that changes, what each defense allows).
 'use strict';
-/* global $, date, draw, esc, head, many, odd, sheet, shut -- app.js */
+/* global $, TRACKS, date, draw, esc, head, many, odd, sheet, shut -- app.js */
 /* global Ask -- ask.js */
 /* global Game -- game.js */
 /* global Parlay -- parlay.js */
@@ -323,8 +323,8 @@ const Sheets = (() => {
         /></label>
         <p id="rsay" role="status">${Words.verdict(Words.typed(one.price), mine)}</p>
         <div class="acts">
-          <button type="button" class="btn" data-rs="addone">Add to parlay</button
-          ><button type="button" class="btn l" data-rs="logone">Log it as a bet</button>
+          <button type="button" class="btn" data-rs="addone">Add to parlay</button>
+          ${TRACKS ? '<button type="button" class="btn l" data-rs="logone">Log it as a bet</button>' : ''}
         </div>
         ${log(f, p, rows)}${tested(f.kind.get(one.k))}`,
       first,
