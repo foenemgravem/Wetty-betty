@@ -1,178 +1,78 @@
-// The arithmetic of the bet tracker: no page, no storage, so it can be tested on its own.
-// A bet: {placed ms, app, stake, odds (American, whole slip), status, paid (money back when it differs), bonus, live, boost, note, close, legs: [{pick, event, sport, kind, odds, result}]}
+// The arithmetic of the bet tracker: no screen and no storage, so it can be tested on its own (tests/calc.test.js).
+//
+// A bet: { id, placed (ms), app, stake, odds (American, for the whole slip), status ('open', 'won', 'lost', 'push' or
+// 'cash'), paid (the money that came back when it isn't what the odds say, else null), bonus (a bonus bet: its stake
+// never comes back), legs: [{ pick, sport, odds, result }] }
 'use strict';
 const Calc = (() => {
-  const dec = o => (o > 0 ? 1 + o / 100 : 1 + 100 / -o),
-    american = d => (d >= 2 ? Math.round((d - 1) * 100) : Math.round(-100 / (d - 1))),
-    cents = x => Math.round(x * 100) / 100;
-  const SETTLED = ['won', 'lost', 'push', 'cash'],
-    settled = b => SETTLED.includes(b.status);
-  /** What the slip pays per dollar. A pushed leg drops out when every leg's own price is known. */
-  function price(b) {
-    const l = b.legs || [];
-    if (l.length > 1 && l.some(x => x.result === 'push') && l.every(x => x.odds))
-      return l.reduce((p, x) => (x.result === 'push' ? p : p * dec(x.odds)), 1);
-    return dec(b.odds);
+  const SETTLED = ['won', 'lost', 'push', 'cash'];
+
+  /** American odds as what one dollar turns into, stake included: -110 -> 1.909, +150 -> 2.5. */
+  const decimal = odds => (odds > 0 ? 1 + odds / 100 : 1 + 100 / -odds);
+  /** The other way round, to the nearest whole number: 2.5 -> 150, 1.5 -> -200. */
+  const american = d => (d >= 2 ? Math.round((d - 1) * 100) : Math.round(-100 / (d - 1)));
+  /** To the cent. The small push keeps 1.005 from landing on 1.00 through the way computers hold decimals. */
+  const cents = x => Math.round((x + Number.EPSILON) * 100) / 100;
+  const settled = bet => SETTLED.includes(bet.status);
+
+  /** What the slip pays per dollar. A pushed leg drops out of a parlay when every leg's own price is known. */
+  function price(bet) {
+    const legs = bet.legs || [];
+    if (legs.length > 1 && legs.some(leg => leg.result === 'push') && legs.every(leg => leg.odds))
+      return legs.reduce((p, leg) => (leg.result === 'push' ? p : p * decimal(leg.odds)), 1);
+    return decimal(bet.odds);
   }
-  /** Money that comes back when it's settled. A bonus stake itself never comes back. */
-  function back(b) {
-    if (!settled(b)) return 0;
-    if (b.paid !== null && b.paid !== undefined) return b.paid;
-    if (b.status === 'won') return b.stake * (price(b) - (b.bonus ? 1 : 0));
-    return b.status === 'push' && !b.bonus ? b.stake : 0;
+  /** The money that came back once it was settled. A bonus bet's stake itself never comes back. */
+  function back(bet) {
+    if (!settled(bet)) return 0;
+    if (bet.paid !== null && bet.paid !== undefined) return bet.paid;
+    if (bet.status === 'won') return bet.stake * (price(bet) - (bet.bonus ? 1 : 0));
+    return bet.status === 'push' && !bet.bonus ? bet.stake : 0;
   }
-  const profit = b => (settled(b) ? cents(back(b) - (b.bonus ? 0 : b.stake)) : 0),
-    pays = b => cents(b.stake * (price(b) - (b.bonus ? 1 : 0)));
-  /** One miss sinks the slip; it's won when nothing is open and something hit. */
-  function fromLegs(legs) {
-    const r = legs.map(l => l.result || 'open');
-    return r.includes('lost') ? 'lost' : r.includes('open') ? 'open' : r.every(x => x === 'push') ? 'push' : 'won';
-  }
-  function parlayOdds(legs) {
-    return legs.length && legs.every(l => l.odds) ? american(legs.reduce((p, l) => p * dec(l.odds), 1)) : null;
-  }
+  /** What the bet made or lost. An open bet has made nothing yet; a bonus bet can't lose its owner money. */
+  const profit = bet => (settled(bet) ? cents(back(bet) - (bet.bonus ? 0 : bet.stake)) : 0);
+  /** What a win would add on top of the stake. */
+  const toWin = bet => cents(bet.stake * (price(bet) - 1));
+
+  /** The settled bets of a list, added up. other counts refunds and cash-outs. */
   function sum(list) {
-    const s = { n: 0, won: 0, lost: 0, push: 0, staked: 0, profit: 0, need: 0, wins: 0, back: 0 };
-    for (const b of list) {
-      if (!settled(b)) continue;
-      s.n++;
-      const p = profit(b);
-      s.profit += p;
-      if (!b.bonus) s.staked += b.stake;
-      if (b.status === 'won') s.won++;
-      else if (b.status === 'lost') s.lost++;
-      else s.push++;
-      if (b.status === 'won' || b.status === 'lost') s.need += 1 / dec(b.odds);
+    const total = { bets: 0, won: 0, lost: 0, other: 0, staked: 0, profit: 0 };
+    for (const bet of list.filter(settled)) {
+      total.bets++;
+      total[bet.status === 'won' || bet.status === 'lost' ? bet.status : 'other']++;
+      total.profit += profit(bet);
+      if (!bet.bonus) total.staked += bet.stake;
     }
-    s.profit = cents(s.profit);
-    s.staked = cents(s.staked);
-    s.roi = s.staked ? s.profit / s.staked : 0;
-    return s;
+    total.profit = cents(total.profit);
+    total.staked = cents(total.staked);
+    total.roi = total.staked ? total.profit / total.staked : 0; // profit per dollar staked
+    return total;
   }
+  /** The settled bets added up under each answer key gives, biggest profit first. */
   function group(list, key) {
-    const m = new Map();
-    for (const b of list) {
-      if (!settled(b)) continue;
-      const k = key(b);
-      if (k === null || k === undefined) continue;
-      if (!m.has(k)) m.set(k, []);
-      m.get(k).push(b);
-    }
-    return [...m].map(([k, v]) => ({ key: k, list: v, ...sum(v) }));
+    const groups = new Map();
+    for (const bet of list.filter(settled)) groups.set(key(bet), [...(groups.get(key(bet)) || []), bet]);
+    return [...groups].map(([name, bets]) => ({ name, ...sum(bets) })).sort((a, b) => b.profit - a.profit);
   }
-  const size = b => {
-    const n = (b.legs || []).length;
-    return n < 2 ? 'Single' : n > 4 ? '5 legs or more' : n + ' legs';
-  };
-  const sportOf = b => {
-    const s = new Set((b.legs || []).map(l => l.sport || 'Other'));
-    return s.size === 1 ? [...s][0] : s.size ? 'Mixed' : 'Other';
-  };
-  const KIND = { win: 'Winner', spread: 'Spread', total: 'Over or under', prop: 'Player prop', other: 'Other' },
-    kindOf = b =>
-      (b.legs || []).length === 1 ? KIND[b.legs[0].kind] || 'Other' : (b.legs || []).length ? 'Parlay' : 'Other';
-  const RANGE = [
-      [-1e9, -200, '−200 or shorter'],
-      [-199, -121, '−199 to −121'],
-      [-120, 119, '−120 to +119'],
-      [120, 250, '+120 to +250'],
-      [251, 600, '+251 to +600'],
-      [601, 1e9, 'Longer than +600'],
-    ],
-    oddsOf = b => RANGE.find(r => b.odds >= r[0] && b.odds <= r[1])[2];
-  /** Parlays: how the legs did, how often one leg sank it, and what the same money on the legs one by one would have made. */
-  function parlays(list) {
-    const p = list.filter(b => (b.legs || []).length > 1 && (b.status === 'won' || b.status === 'lost')),
-      r = { n: p.length, won: 0, legs: 0, hit: 0, byOne: 0, lost: 0, same: 0, sameN: 0, real: 0, sank: new Map() };
-    for (const b of p) {
-      const l = b.legs,
-        miss = l.filter(x => x.result === 'lost');
-      if (b.status === 'won') r.won++;
-      else r.lost++;
-      for (const x of l)
-        if (x.result === 'won' || x.result === 'lost') {
-          r.legs++;
-          if (x.result === 'won') r.hit++;
-        }
-      if (
-        b.status === 'lost' &&
-        miss.length === 1 &&
-        l.every(x => x === miss[0] || x.result === 'won' || x.result === 'push')
-      ) {
-        r.byOne++;
-        const k = miss[0].sport || 'Other';
-        r.sank.set(k, (r.sank.get(k) || 0) + 1);
-      }
-      if (!b.bonus && l.every(x => x.odds && ['won', 'lost', 'push'].includes(x.result))) {
-        r.sameN++;
-        r.real += profit(b);
-        r.same += l.reduce(
-          (s, x) => s + (b.stake / l.length) * (x.result === 'won' ? dec(x.odds) - 1 : x.result === 'lost' ? -1 : 0),
-          0,
-        );
-      }
-    }
-    r.same = cents(r.same);
-    r.real = cents(r.real);
-    return r;
+  /** The slip's sport: its legs' sport when they agree, else Mixed. */
+  function sportOf(bet) {
+    const sports = new Set((bet.legs || []).map(leg => leg.sport || 'Other'));
+    return sports.size === 1 ? [...sports][0] : sports.size ? 'Mixed' : 'Other';
   }
-  function runs(list) {
-    let best = 0,
-      worst = 0,
-      cur = 0;
-    for (const b of list) {
-      if (b.status === 'won') cur = cur > 0 ? cur + 1 : 1;
-      else if (b.status === 'lost') cur = cur < 0 ? cur - 1 : -1;
-      else continue;
-      best = Math.max(best, cur);
-      worst = Math.min(worst, cur);
-    }
-    return { cur, best, worst: -worst };
+
+  /** Midnight on the Monday of the week a moment falls in, on this device's clock. */
+  function monday(ms) {
+    const day = new Date(ms);
+    day.setHours(0, 0, 0, 0);
+    day.setDate(day.getDate() - ((day.getDay() + 6) % 7));
+    return day.getTime();
   }
-  const pad = n => String(n).padStart(2, '0'),
-    day = ms => {
-      const d = new Date(ms);
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    };
-  /** Monday of the week a moment falls in, at midnight. */
-  const monday = ms => {
-    const d = new Date(ms);
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-    return d.getTime();
-  };
-  const beat = list => {
-    const c = list.filter(b => b.close && b.odds);
-    return {
-      n: c.length,
-      better: c.filter(b => dec(b.odds) > dec(b.close)).length,
-      by: c.length ? c.reduce((s, b) => s + dec(b.odds) / dec(b.close) - 1, 0) / c.length : 0,
-    };
-  };
-  return {
-    dec,
-    american,
-    cents,
-    settled,
-    price,
-    back,
-    profit,
-    pays,
-    fromLegs,
-    parlayOdds,
-    sum,
-    group,
-    size,
-    sportOf,
-    kindOf,
-    oddsOf,
-    KIND,
-    RANGE,
-    parlays,
-    runs,
-    day,
-    monday,
-    beat,
-  };
+  /** Midnight on the first of the month a moment falls in. */
+  function firstOfMonth(ms) {
+    const day = new Date(ms);
+    return new Date(day.getFullYear(), day.getMonth(), 1).getTime();
+  }
+
+  return { decimal, american, cents, settled, price, back, profit, toWin, sum, group, sportOf, monday, firstOfMonth };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

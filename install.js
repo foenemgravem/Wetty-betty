@@ -3,14 +3,14 @@
 // Android does let a page offer an Install button, and there the card has one.
 (() => {
   'use strict';
-  const KEY = 'bet-tracker-install',
+  const SEEN = 'bet-tracker-install', // under this name since the first version
     installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
     iphone =
       /iPhone|iPad|iPod/.test(navigator.userAgent) ||
       (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   let seen = false;
   try {
-    seen = !!localStorage.getItem(KEY);
+    seen = !!localStorage.getItem(SEEN);
   } catch (e) {
     /* nothing can be remembered here: the card shows on each visit */
   }
@@ -34,13 +34,13 @@
       (offer ? '<p>It opens like any other app, full screen, and works without a connection.</p>' : STEPS) +
       '<p class="acts">' +
       (offer ? '<button type="button" class="btn" data-install="yes">Install</button>' : '') +
-      '<button type="button" class="btn l" data-install="no">Not now</button></p>';
+      '<button type="button" class="btn quiet" data-install="no">Not now</button></p>';
     card.addEventListener('click', e => {
       const answer = e.target.closest('[data-install]');
       if (!answer) return;
       if (answer.dataset.install === 'yes') offer.prompt();
       try {
-        localStorage.setItem(KEY, '1');
+        localStorage.setItem(SEEN, '1');
       } catch (e2) {
         /* asked again next time */
       }

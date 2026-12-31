@@ -1,0 +1,293 @@
+/* The look both apps share: colours, type, buttons, fields, the sheet that slides up from the bottom, the message at the
+   foot of the screen, the locked screen and the Home Screen card. Each app sets --accent and adds its own screens in
+   its styles.css. */
+:root {
+  color-scheme: light dark;
+  --bg: #f3f4f6;
+  --card: #fff;
+  --ink: #14171a;
+  --sub: #5a6370;
+  --line: #e2e5e9;
+  --good: #0b7a37;
+  --bad: #c4281c;
+  --accent: #2467b3;
+  --on-accent: #fff;
+  --radius: 14px;
+  --foot: 0px; /* the height of what an app pins to the foot of the screen */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1012;
+    --card: #1a1d21;
+    --ink: #f1f3f5;
+    --sub: #a3abb5;
+    --line: #2c3138;
+    --good: #4cc27a;
+    --bad: #ff7468;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    17px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  margin: 26px 0 10px;
+  font-size: 20px;
+}
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.sub {
+  color: var(--sub);
+  font-size: 15px;
+}
+.good {
+  color: var(--good);
+}
+.bad {
+  color: var(--bad);
+}
+[hidden] {
+  display: none !important;
+}
+
+/* The coloured band at the top of every screen */
+.top {
+  padding: calc(18px + env(safe-area-inset-top)) 0 20px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.top h1 {
+  font-size: 30px;
+  letter-spacing: -0.01em;
+}
+.top .sub {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* Buttons */
+.btn {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.55;
+}
+.btn.quiet {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.btn.small {
+  width: auto;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+.btn.danger {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--bad);
+}
+.acts {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* Cards and the rows inside them */
+.card {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.empty {
+  padding: 26px 16px;
+  color: var(--sub);
+  text-align: center;
+}
+
+/* Fields */
+.field {
+  display: block;
+  margin: 0 0 14px;
+}
+.field > span,
+.legend {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+input[type='checkbox'] {
+  width: 22px;
+  min-height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.error {
+  margin: 0 0 12px;
+  color: var(--bad);
+  font-weight: 600;
+}
+
+/* The sheet that slides up from the bottom */
+dialog.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  max-height: 92dvh; /* the screen as it is with the keyboard and the browser's bars out */
+  margin: auto auto 0;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-y: auto;
+}
+dialog.sheet::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+.sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.sheet-top h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* The message at the foot of the screen, with Undo where a change can be taken back */
+#toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--foot) + 12px + env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 528px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.3);
+}
+#toast button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The locked screen (lock.js) */
+.gate {
+  padding: 22px 0;
+}
+.gate p {
+  margin: 0 0 14px;
+}
+
+/* How to put the app on the Home Screen (install.js) */
+#install {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--foot) + 12px + env(safe-area-inset-bottom));
+  z-index: 40;
+  max-width: 536px;
+  margin: 0 auto;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 12px 36px rgb(0 0 0 / 0.3);
+}
+#install h2 {
+  margin: 0 0 6px;
+}
+#install ol {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+#install li {
+  margin: 5px 0;
+}

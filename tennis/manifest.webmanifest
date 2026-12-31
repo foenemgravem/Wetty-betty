@@ -1,10 +1,10 @@
 {
   "name": "Tennis lines",
   "short_name": "Tennis lines",
-  "description": "Tennis matches priced on the device.",
+  "description": "Tennis matches priced on the phone.",
   "display": "standalone",
-  "background_color": "#2467b3",
-  "theme_color": "#2467b3",
+  "background_color": "#1f6b3a",
+  "theme_color": "#1f6b3a",
   "icons": [
     {
       "src": "icon-192.png",

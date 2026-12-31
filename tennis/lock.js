@@ -1,19 +1,19 @@
-// The lock on the phone app. Its address is public, so the numbers are stored locked (build.py) and none of the app
-// runs until this browser holds the key. The key comes once, at the end of the owner's own link (.../#k=KEY). It is
-// kept on the device and never sent anywhere: a browser keeps the part of an address after the # to itself.
+// The lock on the app. Its address is public, so its numbers are stored locked (build.py) and none of the app runs
+// until this browser holds the key. The key comes once, at the end of the owner's own link (.../#k=KEY). It is kept on
+// the device and never sent anywhere: a browser keeps the part of an address after the # to itself.
 //
-// This is the only script index.html loads itself. With the right key it loads the app's scripts, which its own tag
-// names in order; without it, it shows a place to paste the link.
+// With the right key this loads the app's scripts, which its own tag names in order (data-app); without it, it shows
+// a place to paste the link.
 (() => {
   'use strict';
-  const KEPT = 'bet-tracker-key',
-    PROOF = 'picks.json', // a small locked file every app has: a key that opens it is the right key
+  const KEPT = 'bet-tracker-key', // one key opens both apps; it has been kept under this name since the first version
+    PROOF = 'proof.json', // a small locked file every app has: a key that opens it is the right key
     HEAD = 17, // a locked file starts with "LOCK1" and the 12 bytes its lock was set with
     scripts = document.currentScript.dataset.app.split(' '),
     plain = window.fetch.bind(window);
   let key = null;
 
-  /** The page asks for its numbers by their plain names. They are fetched locked and handed over opened. */
+  /** The app asks for its numbers by their plain names. They are fetched locked and handed over opened. */
   window.fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input.url, location.href);
     if (url.origin !== location.origin || !url.pathname.endsWith('.json')) return plain(input, init);
@@ -54,7 +54,7 @@
     }
     history.replaceState(null, '', '#k=' + text);
   }
-  /** Loads the app's scripts one after the other, as index.html would have. */
+  /** Loads the app's scripts one after the other. */
   const run = () =>
     scripts.reduce(
       (before, src) =>
@@ -77,18 +77,18 @@
   }
   /** The locked screen: a line on why, and a place to paste the link. */
   function ask(why) {
-    document.getElementById('main').innerHTML = /* HTML */ `<section class="court">
+    document.getElementById('main').innerHTML = /* HTML */ `<header class="top">
         <div class="wrap">
-          <div class="top"><h1>Bet tracker</h1></div>
-          <p class="rec" role="status">${why}</p>
+          <h1>${document.title}</h1>
+          <p class="sub" role="status">${why}</p>
         </div>
-      </section>
-      <form class="wrap" id="unlock">
+      </header>
+      <form class="wrap gate" id="unlock">
         <p>This app opens with its owner's link. Paste the link, or the key at its end.</p>
-        <label
+        <label class="field"
           ><span>Link or key</span><input id="key" autocomplete="off" autocapitalize="off" spellcheck="false"
         /></label>
-        <p><button type="submit" class="btn">Unlock</button></p>
+        <button type="submit" class="btn">Unlock</button>
       </form>`;
     document.getElementById('unlock').addEventListener('submit', e => {
       e.preventDefault();
