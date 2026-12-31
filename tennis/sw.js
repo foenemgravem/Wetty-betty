@@ -4,7 +4,7 @@
 // straight through.
 //
 // build.py writes the next two lines: VERSION changes whenever one of the files does.
-const VERSION = '6fd8250f9709';
+const VERSION = '2780c5b1981e';
 const FILES = ["./", "app.js", "base.css", "engine.js", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "install.js", "lock.js", "manifest.webmanifest", "meta.json.lock", "model.js", "places.json.lock", "players.json.lock", "proof.json.lock", "sources.js", "styles.css", "update.js"];
 // Two apps live at one address (one in a folder of the other), so each names its store after its own place.
 const MINE = `app:${self.registration.scope}:`,

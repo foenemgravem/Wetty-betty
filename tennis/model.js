@@ -4,7 +4,7 @@
 //
 // The full model knows four things the phone can't look up: the matches a player has already won at the event, the
 // head-to-head, who is at home, and how fast this event's court plays. On the model's own board of 28 December,
-// leaving them out moved the number by 0.8 points on average and 3.8 at most (tests/model.test.js keeps that check).
+// leaving them out moved the number by 0.7 points on average and 3.8 at most (tests/tennis.test.js keeps that check).
 'use strict';
 /* global TennisSim -- engine.js */
 const Model = (() => {

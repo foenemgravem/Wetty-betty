@@ -83,6 +83,20 @@
       );
     return said.map(text => `<p class="card warn">${text}</p>`).join('');
   }
+  /** The top-10 players on the list and when each plays, so that a big name is never missed among the small events. */
+  function bigNames(now) {
+    const seen = new Map();
+    for (const line of state.lines.filter(l => l.chance !== null))
+      line.ranks.forEach((rank, side) => {
+        if (rank && rank <= TOP && !seen.has(line.names[side]))
+          seen.set(line.names[side], line.live ? 'on now' : `${dayOf(line.at, now).toLowerCase()} ${clock(line.at)}`);
+      });
+    return seen.size
+      ? `<p class="card names"><span class="star">★</span> Top-10 players on the list: ${[...seen]
+          .map(([name, when]) => `${esc(name)} (${when})`)
+          .join(', ')}.</p>`
+      : '';
+  }
   const slipCard = slip =>
     /* HTML */ `<article class="card slip">
       <h3>${slip.name}</h3>
@@ -199,7 +213,7 @@
           ${state.running ? 'Running…' : 'Run the lines'}
         </button>
         <p class="sub hint">Or pull the screen down.</p>
-        ${warnings(now)} ${slipsPart(now)} ${linesPart(now)} ${restPart()}
+        ${warnings(now)} ${bigNames(now)} ${slipsPart(now)} ${linesPart(now)} ${restPart()}
         <h2>Any two players</h2>
         <p class="sub">For a match that isn't on the list.</p>
         <p>

@@ -32,6 +32,10 @@ p + p {
   border-color: #d9a406;
   font-size: 15px;
 }
+.names {
+  margin: 14px 0 0;
+  font-size: 15px;
+}
 .note {
   margin: 0 0 8px;
 }
